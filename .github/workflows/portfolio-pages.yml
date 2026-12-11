@@ -1,0 +1,47 @@
+name: Somata portfolio Pages
+on:
+  push:
+    branches: [portfolio-readiness, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: somata-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: fitness-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test --watchAll=false --passWithNoTests
+        env:
+          CI: true
+      - run: pnpm build
+        env:
+          REACT_APP_PORTFOLIO_DEMO: "1"
+          PUBLIC_URL: /somata
+          CI: false
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: fitness-web/build
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
