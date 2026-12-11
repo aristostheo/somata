@@ -1,3 +1,4 @@
+import { portfolioDemo, demoWatch, demoPatch, demoSteps } from "@/lib/portfolioStore";
 // services/profile.ts
 import type { GoalInputs, MacroResult } from "./macroCalculator";
 import {
@@ -194,6 +195,7 @@ function sanitizeProfilePatch(patch: Partial<Profile>) {
  * we still merge the provided seed.
  */
 export async function ensureProfile(uid: string, seed: Partial<Profile> = {}) {
+  if (portfolioDemo) return;
   const r = ref(uid);
   const snap = await getDoc(r);
 
@@ -229,6 +231,7 @@ export async function ensureProfile(uid: string, seed: Partial<Profile> = {}) {
 }
 
 export function subscribeProfile(uid: string, cb: (p: Profile | null) => void) {
+  if (portfolioDemo) return demoWatch("profile", cb);
   return onSnapshot(
     ref(uid),
     (snap) => {
@@ -242,6 +245,7 @@ export function subscribeProfile(uid: string, cb: (p: Profile | null) => void) {
 }
 
 export async function updateProfile(uid: string, patch: Partial<Profile>) {
+  if (portfolioDemo) return demoPatch("profile", "profile", patch);
   const weight = patch.weightKg;
   if (typeof weight === "number" && Number.isFinite(weight) && weight >= 30 && weight <= 300) {
     const today = new Date();
@@ -259,6 +263,7 @@ export async function setStepsForDate(
   ymdDate: string,
   steps: number
 ) {
+  if (portfolioDemo) return demoSteps(ymdDate, steps);
   const safe = Math.max(0, Math.floor(Number(steps) || 0));
   const r = ref(uid); // ✅ users/{uid}
 
@@ -286,6 +291,7 @@ export async function addStepsForDate(
   ymdDate: string,
   delta: number
 ) {
+  if (portfolioDemo) return demoSteps(ymdDate, delta, true);
   const add = Math.max(0, Math.floor(Number(delta) || 0));
   if (!add) return;
 
