@@ -1,3 +1,4 @@
+import { demoMode } from "./services/demoStore";
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
@@ -20,12 +21,12 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+const app = demoMode ? null : initializeApp(firebaseConfig);
+export const auth = demoMode ? null : getAuth(app);
 
 // Use long-polling + ignore undefined fields to reduce internal assertions
-export const db = initializeFirestore(app, {
+export const db = demoMode ? null : initializeFirestore(app, {
   experimentalAutoDetectLongPolling: true, // or experimentalForceLongPolling: true
   ignoreUndefinedProperties: true,
 });
-export const storage = getStorage(app);
+export const storage = demoMode ? null : getStorage(app);
