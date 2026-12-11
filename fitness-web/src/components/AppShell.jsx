@@ -1,3 +1,4 @@
+import { demoMode, resetDemo } from "../services/demoStore";
 import React from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
@@ -21,7 +22,7 @@ export default function AppShell() {
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-xl bg-brand-500" />
             <span className="font-semibold text-gray-900 dark:text-white">
-              FitTrack
+              Somata
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -50,7 +51,7 @@ export default function AppShell() {
           <div className="flex items-center gap-2 mb-6">
             <div className="h-9 w-9 rounded-xl bg-brand-500" />
             <span className="font-semibold text-gray-900 dark:text-white">
-              FitTrack
+              Somata
             </span>
           </div>
           <nav className="space-y-1">
@@ -87,6 +88,7 @@ export default function AppShell() {
 
         {/* Main */}
         <main className="flex-1 w-full h-full">
+          {demoMode && <div className="p-4 border-b border-gray-300 dark:border-white/10 text-sm" role="status">Portfolio demo · Fictional data · Changes reset on reload. <button className="button-ghost" onClick={() => { resetDemo(); window.location.reload(); }}>Reset demo</button></div>}
           <Outlet />
         </main>
       </div>
