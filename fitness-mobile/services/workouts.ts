@@ -1,3 +1,4 @@
+import { portfolioDemo, demoRead, demoWatch, demoAdd, demoPatch, demoDelete } from "@/lib/portfolioStore";
 // services/workouts.ts
 import {
   addDoc,
@@ -45,6 +46,7 @@ export function subscribeWorkouts(
   cb: (rows: Workout[]) => void,
   opts: RangeOpts = {}
 ) {
+  if (portfolioDemo) return demoWatch("workouts", cb, opts.from,opts.to);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -131,6 +133,7 @@ function normalizeISODateOrToday(s?: string) {
 }
 
 export async function addWorkout(uid: string, entry: Omit<Workout, "id">) {
+  if (portfolioDemo) return demoAdd("workouts",entry);
   const { iso, dateMs } = normalizeISODateOrToday(entry.date);
 
   const ref = await addDoc(col(uid), {
@@ -157,15 +160,18 @@ export async function updateWorkout(
   id: string,
   patch: Partial<Workout>
 ) {
+  if (portfolioDemo) return demoPatch("workouts",id,patch);
   await updateDoc(doc(col(uid), id), patch as any);
 }
 
 export async function deleteWorkout(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("workouts",id);
   await deleteDoc(doc(col(uid), id));
 }
 
 // Optional utility for “recent” area
 export async function getRecentWorkouts(uid: string, n = 50) {
+  if (portfolioDemo) return demoRead("workouts").slice(0,n);
   const qy = query(col(uid), orderBy("date", "desc"), limit(n));
   const snap = await getDocs(qy);
   return snap.docs.map((d) => ({
