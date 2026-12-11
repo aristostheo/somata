@@ -7,7 +7,9 @@ const config: ExpoConfig = {
   scheme: "fitnessmobile",
   version: "1.0.0",
   orientation: "portrait",
-  platforms: ["ios", "android"],
+  platforms: ["ios", "android", "web"],
+  web: { output: "single", bundler: "metro" },
+  experiments: { baseUrl: process.env.EXPO_PUBLIC_PORTFOLIO_DEMO === "1" ? "/somata" : "" },
   icon: "./assets/images/icon.png",
   userInterfaceStyle: "automatic",
 
@@ -84,7 +86,7 @@ const config: ExpoConfig = {
   },
 
   extra: {
-    fdcApiKey: process.env.FDC_API_KEY,
+    fdcApiKey: process.env.EXPO_PUBLIC_PORTFOLIO_DEMO === "1" ? undefined : process.env.FDC_API_KEY,
     eas: {
       projectId: "32f5a4f2-1672-4b2b-87d0-c97dc293f81d",
     },
