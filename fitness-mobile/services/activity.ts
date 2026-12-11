@@ -1,3 +1,4 @@
+import { portfolioDemo, demoWatch, demoAdd, demoPatch, demoDelete } from "@/lib/portfolioStore";
 // services/activity.ts
 import {
   collection,
@@ -75,6 +76,7 @@ export function subscribeActivityBetween(
   endYmd: string,
   cb: (arr: ActivityEntry[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("activity", cb,startYmd,endYmd);
   const { startMs, endMs } = rangeToMs(startYmd, endYmd);
   const ref = collection(db, "users", uid, "activity");
 
@@ -109,16 +111,19 @@ export function subscribeActivityBetween(
 }
 
 export async function addActivity(uid: string, entry: ActivityEntry) {
+  if (portfolioDemo) return void await demoAdd("activity",entry);
   const ref = doc(db, "users", uid, "activity", entry.id);
   await setDoc(ref, cleanEntry(entry), { merge: true });
 }
 
 export async function updateActivity(uid: string, entry: ActivityEntry) {
+  if (portfolioDemo) return demoPatch("activity",entry.id,entry);
   const ref = doc(db, "users", uid, "activity", entry.id);
   await updateDoc(ref, cleanEntry(entry) as any);
 }
 
 export async function deleteActivity(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("activity",id);
   const ref = doc(db, "users", uid, "activity", id);
   await deleteDoc(ref);
 }
