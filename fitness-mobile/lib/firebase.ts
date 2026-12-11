@@ -13,6 +13,8 @@ import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { getFunctions } from "firebase/functions";
 
+export const portfolioDemo = Platform.OS === "web" && process.env.EXPO_PUBLIC_PORTFOLIO_DEMO === "1";
+
 const firebaseConfig = {
   apiKey: "AIzaSyA79bGyI_bTle35GuOKNPqqDd3bniQEXYU",
   authDomain: "fitness-tracker-25254.firebaseapp.com",
@@ -25,7 +27,7 @@ const firebaseConfig = {
 
 export const app = getApps().length
   ? getApps()[0]
-  : initializeApp(firebaseConfig);
+  : initializeApp(portfolioDemo ? { apiKey: "demo-invalid-key", projectId: "demo-somata-local", appId: "demo-somata-local" } : firebaseConfig);
 
 /**
  * Try to load getReactNativePersistence regardless of where your firebase version exports it.
@@ -76,7 +78,7 @@ let auth =
       })();
 
 // Web: durable session
-if (Platform.OS === "web") {
+if (Platform.OS === "web" && !portfolioDemo) {
   setPersistence(auth, browserLocalPersistence).catch(() => {});
 }
 
