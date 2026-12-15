@@ -10,8 +10,13 @@ const seed = (): Record<string, Row[]> => ({
  ...(i ? [{id:"dinner-"+i,date:dateAt(i),meal:"dinner",name:"Pasta and turkey",qty:1,unit:"serving",calories:850+i%4*50,protein:52,carbs:110,fat:25}] : [])
  ]).flat(),
  exercise: [], activity: [],
- workouts: Array.from({length:7},(_,i)=>({id:"lift-"+i,date:dateAt(i*2),exercise:i%2?"Squat":"Bench Press",primaryMuscle:i%2?"quadriceps":"chest",sets:3,reps:8,weight:50+i*2,notes:"Sample session"})),
- workoutTemplates:[{id:"sample-push",name:"Upper body",items:[{exercise:"Bench Press",sets:3,reps:8,weight:50},{exercise:"Lat Pulldown",sets:3,reps:10,weight:40}]}],
+ workouts: Array.from({length:7},(_,i)=>{
+   const day = dateAt(i*2);
+   const start = new Date(day+"T17:30:00").getTime();
+   const exercises = i%2 ? [["Squat","quads",70],["Romanian Deadlift","hamstrings",55],["Calf Raise","calves",45]] : [["Bench Press","chest",55],["Lat Pulldown","back",45],["Lateral Raise","shoulders",10]];
+   return exercises.map(([exercise,primaryMuscle,weight],j)=>({id:"lift-"+i+"-"+j,date:day,exercise,primaryMuscle,sets:3,reps:8,weight:Number(weight)-Math.floor(i/2)*2,notes:"Sample session",sessionId:"sample-session-"+i,sessionTitle:i%2?"Lower body":"Upper body",sessionStartedAt:start,setCreatedAt:start+(j+1)*13*60000,createdAt:start+(j+1)*13*60000}));
+ }).flat(),
+ workoutTemplates:[{id:"sample-push",name:"Upper body",lastUsedAt:Date.now(),updatedAt:Date.now(),createdAt:Date.now(),items:[{exercise:"Bench Press",sets:3,reps:8,weight:50},{exercise:"Lat Pulldown",sets:3,reps:10,weight:40}]}],
  mealTemplates:[],routines:[],notifications:[]
 });
 let state=seed();
