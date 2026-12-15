@@ -1,3 +1,4 @@
+import { portfolioDemo, portfolioUser } from "@/lib/portfolioStore";
 // context/AuthContext.tsx
 import React, {
   createContext,
@@ -20,6 +21,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const firedRef = useRef(false);
 
   useEffect(() => {
+    if (portfolioDemo) { setUser(portfolioUser as unknown as User); setInitializing(false); return; }
     // Safety: never hang on a blank screen
     const safety = setTimeout(() => {
       if (!firedRef.current) {
