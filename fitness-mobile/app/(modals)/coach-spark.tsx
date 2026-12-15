@@ -1,3 +1,4 @@
+import { portfolioDemo } from "@/lib/portfolioStore";
 import { dayKey } from "@/utils/date";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -191,6 +192,26 @@ function toneAlpha(hex: string, alpha: number) {
   const g = parseInt(safe.slice(2, 4), 16);
   const b = parseInt(safe.slice(4, 6), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function makePortfolioWorkout(form: GeneratorState): GeneratedWorkout {
+  const library = [
+    {name:"Push-up",muscleGroup:"Chest",focus:["Push","Upper","Full body"]},
+    {name:"Prone Y raise",muscleGroup:"Back",focus:["Pull","Upper","Full body"]},
+    {name:"Bodyweight squat",muscleGroup:"Quads",focus:["Legs","Lower","Full body"]},
+    {name:"Glute bridge",muscleGroup:"Glutes",focus:["Legs","Lower","Full body"]},
+    {name:"Dead bug",muscleGroup:"Core",focus:["Full body","Mobility"]},
+    {name:"March in place",muscleGroup:"Cardio",focus:["Cardio","HIIT","Mobility"]},
+    {name:"Wall slide",muscleGroup:"Shoulders",focus:["Push","Upper","Mobility"]},
+    {name:"Reverse lunge",muscleGroup:"Quads",focus:["Legs","Lower","Full body","HIIT"]},
+  ];
+  const focus = form.focus === "Surprise me" ? "Full body" : form.focus;
+  const duration = parseDurationMinutes(form.duration);
+  const selected = library.filter(x=>x.focus.includes(focus) && !form.avoidMuscles.includes(x.muscleGroup));
+  return {name:"Sample "+focus+" session",tagline:"Offline example · bodyweight only",duration,
+    warmup:[{exercise:"Easy movement",duration:"5 min"}],
+    exercises:selected.map(x=>({name:x.name,muscleGroup:x.muscleGroup,sets:form.intensity==="Light"?2:3,reps:form.style==="Endurance"?"12-15":"8-10",rest:"60 sec",weight:"Bodyweight",notes:"Illustrative demo exercise; choose a comfortable effort."})),
+    cooldown:[{exercise:"Easy walking",duration:"3 min"}],coachNote:"Sample plan assembled locally, not an AI-generated recommendation. Equipment and free-text preferences are not evaluated in this preview.",estimatedCalories:0,difficulty:form.intensity};
 }
 
 function parseDurationMinutes(value: DurationOption) {
@@ -535,7 +556,7 @@ export default function CoachSparkModal() {
 
   async function generateWorkout() {
     setError(null);
-    if (apiKeyMissing) {
+    if (apiKeyMissing && !portfolioDemo) {
       setError("Coach Spark needs to be set up. Contact support.");
       return;
     }
@@ -553,7 +574,7 @@ export default function CoachSparkModal() {
         untrainedMuscles,
         currentGoal: labelGoal(profile?.goalInputs?.mode ?? profile?.goal),
       });
-      const workout = await callOpenAIJson<GeneratedWorkout>(prompt, {
+      const workout: GeneratedWorkout = portfolioDemo ? makePortfolioWorkout(form) : await callOpenAIJson<GeneratedWorkout>(prompt, {
         model: "gpt-4o-mini",
         maxTokens: 1500,
         temperature: 0.7,
@@ -648,7 +669,7 @@ export default function CoachSparkModal() {
             <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>Coach Spark</Text>
           </View>
           <Text style={[styles.headerSub, { color: colors.textTertiary }]}>
-            Your AI personal trainer
+            {portfolioDemo ? "Offline sample workout builder" : "Your AI personal trainer"}
           </Text>
         </View>
         <Pressable
