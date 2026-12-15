@@ -175,7 +175,7 @@ function Gate() {
       toValue: 1,
       duration: 220,
       easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [pathname, user]);
 
@@ -303,7 +303,7 @@ export default function RootLayout() {
       <SettingsProvider>
         <ThemeProvider>
           <SafeAreaProvider>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, width: "100%", ...(portfolioDemo && Platform.OS === "web" ? { maxWidth: 680, alignSelf: "center" } : {}) }}>
               <AuthProvider>
                 <Gate />
               </AuthProvider>
