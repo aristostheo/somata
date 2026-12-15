@@ -77,7 +77,7 @@ export default function TabsLayout() {
         tabBarHideOnKeyboard: true,
         tabBarIcon: ({ color, size, focused }) => {
           const name =
-            route.name === "home"
+            (route.name === "home" || route.name === "index")
               ? "home-outline"
               : route.name === "workouts"
               ? "barbell-outline"
