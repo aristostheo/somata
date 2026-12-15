@@ -261,7 +261,7 @@ function Gate() {
       {/* Always-present glossy header spacer */}
       <GlobalTopHeader />
 
-      {portfolioDemo && <View style={{ paddingTop: topHeaderHeight, paddingHorizontal: 12, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{color: colors.text, flex: 1, fontSize: 12}}>Portfolio demo · fictional data</Text><Pressable onPress={async () => { await AsyncStorage.clear(); resetPortfolio(); if (Platform.OS === "web") window.location.href = window.location.pathname.replace(/\/(workouts|nutrition|profile|notifications)(\/.*)?$/, "/"); }}><Text style={{color: colors.primary, fontSize: 12}}>Reset data</Text></Pressable></View>}
+      {portfolioDemo && <View style={{ paddingTop: topHeaderHeight, paddingHorizontal: 12, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{color: colors.text, flex: 1, fontSize: 12}}>Portfolio demo · fictional data</Text><Pressable onPress={async () => { await AsyncStorage.clear(); if (Platform.OS === "web") window.location.reload(); else resetPortfolio(); }}><Text style={{color: colors.primary, fontSize: 12}}>Reset data</Text></Pressable></View>}
       <Stack
         screenOptions={{
           headerShown: false, // we’re using the global top header now
