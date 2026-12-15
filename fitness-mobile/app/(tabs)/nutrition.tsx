@@ -1366,7 +1366,7 @@ export default function NutritionScreen() {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 18,
+          bottom: 82,
           alignItems: "center",
           zIndex: 30,
         }}
