@@ -1,3 +1,4 @@
+import { portfolioDemo, demoRead, demoWatch, demoAdd, demoPatch, demoDelete } from "@/lib/portfolioStore";
 // services/nutrition.ts
 import {
   addDoc,
@@ -109,6 +110,7 @@ export function subscribeFoodsByDate(
   dateISO: string,
   cb: (rows: FoodEntry[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("foods", cb, dateISO, dateISO);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -230,6 +232,7 @@ export function subscribeFoodsByDate(
 }
 
 export async function addFood(uid: string, entry: Omit<FoodEntry, "id">) {
+  if (portfolioDemo) return demoAdd("foods", entry);
   const ref = await addDoc(foodsCol(uid), {
     ...entry,
     createdAt: serverTimestamp(),
@@ -238,14 +241,17 @@ export async function addFood(uid: string, entry: Omit<FoodEntry, "id">) {
 }
 
 export async function updateFood(uid: string, id: string, patch: FoodPatch) {
+  if (portfolioDemo) return demoPatch("foods", id, patch);
   await updateDoc(doc(foodsCol(uid), id), patch as any);
 }
 
 export async function deleteFood(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("foods", id);
   await deleteDoc(doc(foodsCol(uid), id));
 }
 
 export async function getRecentFoods(uid: string, n = 20) {
+  if (portfolioDemo) return demoRead("foods").slice(0,n);
   // optional utility for quick-adds, sorted by createdAt desc
   const qy = query(foodsCol(uid), orderBy("createdAt", "desc"), limit(n));
   const snap = await getDocs(qy);
@@ -259,6 +265,7 @@ export async function getFoodsInRange(
   fromISO: string,
   toISO: string
 ): Promise<FoodEntry[]> {
+  if (portfolioDemo) return demoRead("foods", fromISO, toISO);
   if (!uid || uid === "__demo__") return [];
   const qy = query(
     foodsCol(uid),
@@ -276,6 +283,7 @@ export function subscribeExerciseByDate(
   dateISO: string,
   cb: (rows: ExerciseEntry[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("exercise", cb, dateISO,dateISO);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -319,6 +327,7 @@ export async function addExercise(
   uid: string,
   entry: Omit<ExerciseEntry, "id">
 ) {
+  if (portfolioDemo) return demoAdd("exercise", entry);
   const ref = await addDoc(exerciseCol(uid), {
     ...entry,
     createdAt: serverTimestamp(),
@@ -327,6 +336,7 @@ export async function addExercise(
 }
 
 export async function deleteExercise(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("exercise", id);
   await deleteDoc(doc(exerciseCol(uid), id));
 }
 export function subscribeFoodsBetween(
@@ -335,6 +345,7 @@ export function subscribeFoodsBetween(
   toISO: string,
   cb: (rows: FoodEntry[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("foods", cb, fromISO,toISO);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -364,6 +375,7 @@ export function subscribeExerciseBetween(
   toISO: string,
   cb: (rows: ExerciseEntry[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("exercise", cb, fromISO,toISO);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -391,6 +403,7 @@ export async function getExerciseInRange(
   fromISO: string,
   toISO: string
 ): Promise<ExerciseEntry[]> {
+  if (portfolioDemo) return demoRead("exercise", fromISO,toISO);
   if (!uid || uid === "__demo__") return [];
   const qy = query(
     exerciseCol(uid),

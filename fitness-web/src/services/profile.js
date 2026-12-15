@@ -1,3 +1,4 @@
+import { demoMode, watchDemo, patchDemoProfile } from "./demoStore";
 // src/services/profile.js
 import { doc, getDoc, setDoc, onSnapshot, updateDoc } from "firebase/firestore";
 import { db } from "../firebaseConfig";
@@ -5,6 +6,7 @@ import { withAcceptedTargets } from "./targetProjection";
 
 // Subscribe to a user's profile
 export function subscribeProfile(uid, cb) {
+  if (demoMode) return watchDemo("profile", cb);
   let legacy;
   let mobile;
   let legacyReady = false;
@@ -31,6 +33,7 @@ export function subscribeProfile(uid, cb) {
  * Pass optional seed fields (e.g., { email }) from the caller.
  */
 export async function ensureProfile(uid, seed = {}) {
+  if (demoMode) return;
   const ref = doc(db, "profiles", uid);
   const snap = await getDoc(ref);
   if (!snap.exists()) {
@@ -56,6 +59,7 @@ export async function ensureProfile(uid, seed = {}) {
 
 // Patch/update profile fields
 export async function updateProfile(uid, patch) {
+  if (demoMode) return patchDemoProfile(patch);
   const ref = doc(db, "profiles", uid);
   await updateDoc(ref, { ...patch, updatedAt: Date.now() });
 }

@@ -1,3 +1,4 @@
+import { portfolioDemo } from "@/lib/portfolioStore";
 import * as ImageManipulator from "expo-image-manipulator";
 
 const OPENAI_API_KEY = process.env.EXPO_PUBLIC_OPENAI_API_KEY;
@@ -15,6 +16,7 @@ type OpenAIOptions = {
 };
 
 function getApiKey() {
+  if (portfolioDemo) throw new Error("Live AI is disabled in the portfolio demo.");
   if (!OPENAI_API_KEY) {
     throw new Error(
       "OpenAI API key not configured. Add EXPO_PUBLIC_OPENAI_API_KEY to your .env file."
@@ -123,6 +125,7 @@ export async function callOpenAIImageJson<T = any>(args: {
   temperature?: number;
   retryTemperature?: number;
 }): Promise<T> {
+  if (portfolioDemo) throw new Error("Live image analysis is disabled in the portfolio demo.");
   const imageUrl = await imageUriToDataUrl(args.imageUri);
   const body = {
     model: args.model ?? "gpt-4o-mini",

@@ -1,3 +1,4 @@
+import { demoMode, readDemo, watchDemo, addDemo, updateDemo, deleteDemo, groupDemo } from "./demoStore";
 import {
   collection,
   addDoc,
@@ -21,6 +22,7 @@ const exerciseCol = (uid) => collection(db, "users", uid, "exerciseEntries"); //
 
 // ---- FOOD ENTRIES ----
 export async function addFood(uid, food) {
+  if (demoMode) return addDemo("foods", food);
   // food: { date, meal, name, calories, protein, carbs, fat, sugar, fiber, qty, unit }
   return addDoc(foodsCol(uid), {
     ...food,
@@ -29,6 +31,7 @@ export async function addFood(uid, food) {
   });
 }
 export function subscribeFoodsBetween(uid, from, to, cb) {
+  if (demoMode) return watchDemo("foods", cb, from, to);
   const q = query(
     foodsCol(uid),
     where("date", ">=", from),
@@ -41,6 +44,7 @@ export function subscribeFoodsBetween(uid, from, to, cb) {
 }
 
 export function subscribeExerciseBetween(uid, from, to, cb) {
+  if (demoMode) return watchDemo("exercise", cb, from, to);
   const q = query(
     exerciseCol(uid),
     where("date", ">=", from),
@@ -53,14 +57,17 @@ export function subscribeExerciseBetween(uid, from, to, cb) {
 }
 
 export async function updateFood(uid, id, patch) {
+  if (demoMode) return updateDemo("foods", id, patch);
   return updateDoc(doc(db, "users", uid, "nutritionEntries", id), patch);
 }
 
 export async function deleteFood(uid, id) {
+  if (demoMode) return deleteDemo("foods", id);
   return deleteDoc(doc(db, "users", uid, "nutritionEntries", id));
 }
 
 export function subscribeFoodsByDate(uid, date, cb) {
+  if (demoMode) return watchDemo("foods", cb, date, date);
   const q = query(
     foodsCol(uid),
     where("date", "==", date),
@@ -75,6 +82,7 @@ export function subscribeFoodsByDate(uid, date, cb) {
 
 // Recent distinct foods to power suggestions/autocomplete
 export async function getRecentFoods(uid, take = 25) {
+  if (demoMode) return [...new Map(readDemo("foods").map(x=>[x.name,x])).values()].slice(0,take);
   const q = query(foodsCol(uid), orderBy("createdAt", "desc"), limit(take));
   const snap = await getDocs(q);
   // dedupe by name
@@ -92,11 +100,13 @@ export async function getRecentFoods(uid, take = 25) {
 
 // ---- EXERCISE ENTRIES ----
 export async function addExercise(uid, entry) {
+  if (demoMode) return addDemo("exercise", entry);
   // entry: { date:'YYYY-MM-DD', name, calories }  // calories burned (we'll subtract from net)
   return addDoc(exerciseCol(uid), { ...entry, createdAt: serverTimestamp() });
 }
 
 export function subscribeExerciseByDate(uid, date, cb) {
+  if (demoMode) return watchDemo("exercise", cb, date, date);
   const q = query(
     exerciseCol(uid),
     where("date", "==", date),
@@ -108,6 +118,7 @@ export function subscribeExerciseByDate(uid, date, cb) {
 }
 
 export async function deleteExercise(uid, id) {
+  if (demoMode) return deleteDemo("exercise", id);
   return deleteDoc(doc(db, "users", uid, "exerciseEntries", id));
 }
 /**
@@ -115,6 +126,7 @@ export async function deleteExercise(uid, id) {
  * Returns [{ date: 'YYYY-MM-DD', items: [food, ...] }, ...]
  */
 export async function getFoodsRange(uid, startISO, endISO) {
+  if (demoMode) return groupDemo(readDemo("foods", startISO, endISO));
   const foodsCol = collection(db, "users", uid, "nutritionEntries");
   const qy = query(
     foodsCol,
@@ -137,6 +149,7 @@ export async function getFoodsRange(uid, startISO, endISO) {
  * Returns [{ date: 'YYYY-MM-DD', items: [exercise, ...] }, ...]
  */
 export async function getExerciseRange(uid, startISO, endISO) {
+  if (demoMode) return groupDemo(readDemo("exercise", startISO, endISO));
   const exCol = collection(db, "users", uid, "exerciseEntries");
   const qy = query(
     exCol,
@@ -154,6 +167,7 @@ export async function getExerciseRange(uid, startISO, endISO) {
   return Object.values(byDay);
 }
 export async function getFoodsInRange(uid, fromDate, toDate) {
+  if (demoMode) return readDemo("foods", fromDate, toDate);
   // fromDate/toDate in "YYYY-MM-DD" (inclusive)
   const ref = collection(db, "users", uid, "nutritionEntries");
   const qy = query(
@@ -167,6 +181,7 @@ export async function getFoodsInRange(uid, fromDate, toDate) {
 }
 
 export async function getExerciseInRange(uid, fromDate, toDate) {
+  if (demoMode) return readDemo("exercise", fromDate, toDate);
   const ref = collection(db, "users", uid, "exerciseEntries");
   const qy = query(
     ref,

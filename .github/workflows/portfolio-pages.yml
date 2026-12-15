@@ -1,0 +1,78 @@
+name: Somata portfolio Pages
+on:
+  push:
+    branches: [portfolio-readiness, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: somata-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_PORTFOLIO_DEMO: "1"
+      EXPO_PUBLIC_OPENAI_API_KEY: ""
+      FDC_API_KEY: ""
+      EXPO_NO_TELEMETRY: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter fitness-mobile exec expo export --platform web
+      - name: Restrict external connections and support direct routes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("fitness-mobile/dist/index.html")
+          html = p.read_text()
+          assert "<head>" in html
+          policy = """<meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'; object-src 'none'; base-uri 'self'">"""
+          html = html.replace("<head>", "<head>" + policy, 1)
+          p.write_text(html)
+          p.with_name("404.html").write_text(html)
+          p.with_name(".nojekyll").touch()
+          PY
+      - name: Browser smoke test
+        run: |
+          mkdir -p /tmp/somata-test/site/somata
+          cp -a fitness-mobile/dist/. /tmp/somata-test/site/somata/
+          cd /tmp/somata-test
+          npm install --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          python -m http.server 8765 --directory site >/tmp/somata-http.log 2>&1 &
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              const page = await browser.newPage({viewport:{width:390,height:844}});
+              const errors=[];
+              page.on('pageerror', e=>errors.push(e.message));
+              await page.goto('http://localhost:8765/somata/');
+              await page.getByText('Portfolio demo · fictional data',{exact:true}).waitFor({timeout:90000});
+              await page.getByText('Quick actions',{exact:false}).first().waitFor({timeout:30000});
+              if(errors.length) throw new Error(errors.join('\n'));
+              console.log('Guest dashboard rendered successfully');
+            } finally { await browser.close(); }
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: fitness-mobile/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

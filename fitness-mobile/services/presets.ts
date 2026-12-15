@@ -1,3 +1,4 @@
+import { portfolioDemo, demoWatch, demoAdd, demoPatch, demoDelete } from "@/lib/portfolioStore";
 // services/presets.ts
 import {
   addDoc,
@@ -31,6 +32,7 @@ export function subscribeWorkoutPresets(
   uid: string,
   cb: (rows: WorkoutPreset[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("workoutPresets", cb);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -56,6 +58,7 @@ export async function addWorkoutPreset(
 ) {
   const payload =
     typeof data === "string" ? { name: data.trim() } : { ...data };
+  if (portfolioDemo) return demoAdd("workoutPresets", payload);
   return await addDoc(col(uid), {
     ...payload,
     createdAt: serverTimestamp(),
@@ -67,9 +70,11 @@ export async function updateWorkoutPreset(
   id: string,
   patch: Partial<WorkoutPreset>
 ) {
+  if (portfolioDemo) return demoPatch("workoutPresets", id, patch);
   await updateDoc(doc(col(uid), id), patch as any);
 }
 
 export async function deleteWorkoutPreset(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("workoutPresets", id);
   await deleteDoc(doc(col(uid), id));
 }

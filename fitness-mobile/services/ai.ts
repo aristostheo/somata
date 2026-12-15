@@ -1,3 +1,4 @@
+import { portfolioDemo } from "@/lib/portfolioStore";
 // services/ai.ts
 import { getAuth } from "firebase/auth";
 
@@ -21,7 +22,7 @@ export async function parseMealRemote(
   text: string,
   opts?: { qty?: number | null; unit?: string | null },
 ): Promise<AiMealResponse> {
-  console.log("AI_URL =", process.env.AI_PARSE_URL);
+  if (portfolioDemo) throw new Error("Live meal analysis is disabled in the portfolio demo.");
 
   if (!AI_URL) throw new Error("Missing AI_PARSE_URL");
 

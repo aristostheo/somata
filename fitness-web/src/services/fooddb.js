@@ -1,3 +1,4 @@
+import { demoMode } from "./demoStore";
 // src/services/usda.js
 const API = "https://api.nal.usda.gov/fdc/v1/foods/search";
 
@@ -21,6 +22,9 @@ export async function searchUsdaFoods(
 ) {
   const q = (query || "").trim();
   if (!q) return [];
+  if (demoMode) return [
+    ["Chicken breast",165,31,0,4],["Cooked rice",130,3,28,0],["Greek yogurt",73,10,4,2],["Oats",389,17,66,7],["Banana",89,1,23,0],["Egg",143,13,1,10],["Whole wheat bread",247,13,41,4]
+  ].map(([name,calories,protein,carbs,fat],i)=>({id:"sample-"+i,name:name+" (sample)",calories,protein,carbs,fat,qty:100,unit:"g"})).filter(x=>x.name.toLowerCase().includes(q.toLowerCase())).slice(0,limit);
 
   const API_KEY = process.env.REACT_APP_FDC_API_KEY;
   if (!API_KEY) {

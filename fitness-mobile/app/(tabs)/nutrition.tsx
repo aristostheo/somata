@@ -1,3 +1,4 @@
+import { subscribeProfile } from "@/services/profile";
 // app/(tabs)/nutrition.tsx
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -320,13 +321,8 @@ export default function NutritionScreen() {
   React.useEffect(() => {
     if (!user?.uid) return;
 
-    // your app already uses users/{uid} in other places
-    const ref = doc(db as any, "users", user.uid);
-
-    const unsub = onSnapshot(
-      ref,
-      (snap) => {
-        const p = (snap.exists() ? (snap.data() as any) : {}) || {};
+    const unsub = subscribeProfile(user.uid, (profile) => {
+        const p = (profile as any) || {};
         setDietPreferences(p?.dietPreferences ?? null);
 
         // Support multiple field names (so you don't have to refactor backend today)
@@ -380,11 +376,7 @@ export default function NutritionScreen() {
             2400,
           ),
         });
-      },
-      () => {
-        // if snapshot errors, keep last known goals (no UI break)
-      },
-    );
+      });
 
     return () => unsub();
   }, [user?.uid]);
@@ -1374,7 +1366,7 @@ export default function NutritionScreen() {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 18,
+          bottom: 82,
           alignItems: "center",
           zIndex: 30,
         }}

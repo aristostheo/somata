@@ -1,3 +1,4 @@
+import { portfolioDemo, resetPortfolio } from "@/lib/portfolioStore";
 // app/_layout.tsx
 import "react-native-gesture-handler";
 import "react-native-reanimated";
@@ -12,6 +13,7 @@ import {
   Animated,
   Easing,
   LogBox,
+  Pressable,
 } from "react-native";
 import { Stack, usePathname, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -119,6 +121,7 @@ function Gate() {
 
   // Apply the stored session preference once at startup, then guard every auth change.
   useEffect(() => {
+    if (portfolioDemo) { setSessionReady(true); return; }
     if (initializing || sessionCheckedRef.current) return;
     sessionCheckedRef.current = true;
     const startupUid = user?.uid;
@@ -144,6 +147,7 @@ function Gate() {
 
   // ensure user doc
   useEffect(() => {
+    if (portfolioDemo) return;
     const unsub = onAuthStateChanged(auth, async (u) => {
       if (!u) return;
       try {
@@ -171,11 +175,12 @@ function Gate() {
       toValue: 1,
       duration: 220,
       easing: Easing.out(Easing.quad),
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== "web",
     }).start();
   }, [pathname, user]);
 
   useEffect(() => {
+    if (portfolioDemo) return;
     const stop = startIntegrationAutoSync(() => user?.uid);
     return () => {
       stop?.();
@@ -183,6 +188,7 @@ function Gate() {
   }, [user?.uid]);
 
   useEffect(() => {
+    if (portfolioDemo) return;
     registerForPushNotifications().catch(() => {});
     loadNotificationSettings().then(syncScheduledNotifications).catch(() => {});
 
@@ -255,13 +261,14 @@ function Gate() {
       {/* Always-present glossy header spacer */}
       <GlobalTopHeader />
 
+      {portfolioDemo && <View style={{ paddingTop: topHeaderHeight, paddingHorizontal: 12, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Text style={{color: colors.text, flex: 1, fontSize: 12}}>Portfolio demo · fictional data</Text><Pressable onPress={async () => { await AsyncStorage.clear(); if (Platform.OS === "web") window.location.reload(); else resetPortfolio(); }}><Text style={{color: colors.primary, fontSize: 12}}>Reset data</Text></Pressable></View>}
       <Stack
         screenOptions={{
           headerShown: false, // we’re using the global top header now
           contentStyle: {
             backgroundColor: colors.background,
             // Push *every* screen content down so it starts below the global header
-            paddingTop: topHeaderHeight,
+            paddingTop: portfolioDemo ? 0 : topHeaderHeight,
           },
         }}
       >
@@ -296,7 +303,7 @@ export default function RootLayout() {
       <SettingsProvider>
         <ThemeProvider>
           <SafeAreaProvider>
-            <View style={{ flex: 1 }}>
+            <View style={{ flex: 1, width: "100%", ...(portfolioDemo && Platform.OS === "web" ? { maxWidth: 680, alignSelf: "center" } : {}) }}>
               <AuthProvider>
                 <Gate />
               </AuthProvider>

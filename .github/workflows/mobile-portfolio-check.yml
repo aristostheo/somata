@@ -1,0 +1,23 @@
+name: Somata mobile portfolio check
+on:
+  push:
+    branches: [portfolio-readiness]
+    paths: ['fitness-mobile/**', '.github/workflows/mobile-portfolio-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_PORTFOLIO_DEMO: "1"
+      EXPO_NO_TELEMETRY: "1"
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter fitness-mobile exec expo export --platform web

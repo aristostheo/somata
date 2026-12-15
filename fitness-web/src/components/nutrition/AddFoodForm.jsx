@@ -1,3 +1,4 @@
+import { demoMode } from "../../services/demoStore";
 import { dayKey } from "../../utils/date";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getAuth } from "firebase/auth";
@@ -149,6 +150,7 @@ export default function AddFoodForm({
   const [aiError, setAiError] = useState("");
 
   async function onCalculateFromAI() {
+    if (demoMode) { setAiError("Live AI is disabled in this demo. Try sample AI suggestions instead."); return; }
     setAiError("");
     const raw = aiDesc.trim();
     if (!raw) {
@@ -434,7 +436,7 @@ export default function AddFoodForm({
               >
                 {usdaSearching && (
                   <div className="px-3 py-2 text-sm subtle">
-                    Searching USDA…
+                    {demoMode ? "Searching sample foods…" : "Searching USDA…"}
                   </div>
                 )}
                 {usdaErr && (

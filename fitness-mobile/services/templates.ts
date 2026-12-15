@@ -1,3 +1,4 @@
+import { portfolioDemo, demoWatch, demoAdd, demoPatch, demoDelete } from "@/lib/portfolioStore";
 import {
   addDoc,
   collection,
@@ -79,6 +80,7 @@ export function subscribeWorkoutTemplates(
   uid: string,
   cb: (rows: WorkoutTemplate[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("workoutTemplates",cb);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -120,6 +122,7 @@ export async function saveWorkoutTemplate(
   uid: string,
   payload: Omit<WorkoutTemplate, "id" | "createdAt" | "updatedAt">
 ) {
+  if (portfolioDemo) return demoAdd("workoutTemplates",payload);
   if (!uid || uid === "__demo__") return null;
   const ref = await addDoc(workoutsCol(uid), {
     ...payload,
@@ -130,6 +133,7 @@ export async function saveWorkoutTemplate(
 }
 
 export async function deleteWorkoutTemplate(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("workoutTemplates",id);
   if (!uid || !id) return;
   await deleteDoc(doc(workoutsCol(uid), id));
 }
@@ -139,6 +143,7 @@ export async function updateWorkoutTemplate(
   id: string,
   payload: Partial<Omit<WorkoutTemplate, "id">>
 ) {
+  if (portfolioDemo) return demoPatch("workoutTemplates",id,payload);
   if (!uid || !id) return;
   await setDoc(
     doc(workoutsCol(uid), id),
@@ -155,6 +160,7 @@ export function subscribeMealTemplates(
   uid: string,
   cb: (rows: MealTemplate[]) => void
 ) {
+  if (portfolioDemo) return demoWatch("mealTemplates",cb);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -188,6 +194,7 @@ export async function saveMealTemplate(
   uid: string,
   payload: Omit<MealTemplate, "id" | "createdAt" | "updatedAt">
 ) {
+  if (portfolioDemo) return demoAdd("mealTemplates",payload);
   if (!uid || uid === "__demo__") return null;
   const ref = await addDoc(mealsCol(uid), {
     ...payload,
@@ -198,6 +205,7 @@ export async function saveMealTemplate(
 }
 
 export async function deleteMealTemplate(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("mealTemplates",id);
   if (!uid || !id) return;
   await deleteDoc(doc(mealsCol(uid), id));
 }
@@ -207,6 +215,7 @@ export async function updateMealTemplate(
   id: string,
   payload: Partial<Omit<MealTemplate, "id">>
 ) {
+  if (portfolioDemo) return demoPatch("mealTemplates",id,payload);
   if (!uid || !id) return;
   await setDoc(
     doc(mealsCol(uid), id),
@@ -220,6 +229,7 @@ export async function updateMealTemplate(
 
 /* ───────────── Routines (weekly) ───────────── */
 export function subscribeRoutines(uid: string, cb: (rows: Routine[]) => void) {
+  if (portfolioDemo) return demoWatch("routines",cb);
   if (!uid || uid === "__demo__") {
     cb([]);
     return () => {};
@@ -253,6 +263,7 @@ export async function saveRoutine(
   uid: string,
   payload: Omit<Routine, "id" | "createdAt" | "updatedAt">
 ) {
+  if (portfolioDemo) return demoAdd("routines",payload);
   if (!uid || uid === "__demo__") return null;
   const ref = await addDoc(routinesCol(uid), {
     ...payload,
@@ -263,6 +274,7 @@ export async function saveRoutine(
 }
 
 export async function deleteRoutine(uid: string, id: string) {
+  if (portfolioDemo) return demoDelete("routines",id);
   if (!uid || !id) return;
   await deleteDoc(doc(routinesCol(uid), id));
 }

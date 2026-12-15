@@ -1,10 +1,28 @@
-# 🏋️ AI-Powered Fitness & Nutrition App
+# Somata — Fitness & Nutrition Platform
 
 A cross-platform fitness platform that combines **workout tracking, nutrition logging, progress monitoring, and AI-powered personalization** in one application.
 
 Built with **React, React Native, Expo, TypeScript, Firebase, and OpenAI**, the project includes both web and mobile experiences backed by a shared cloud infrastructure.
 
 > 🚧 **Active Development** — The application is still being developed, with new AI, analytics, and personalization features being added over time.
+
+## Live portfolio demo
+
+**[Launch Somata](https://aristostheo.github.io/somata/)** · [FitAdapt engine](https://github.com/aristostheo/fitadapt) · [FitAdapt live demo](https://fitadapt-5m5q.onrender.com)
+
+The public preview runs the current Expo mobile application in the browser, rather than the older React web dashboard. No account or installation is required.
+
+Try the dashboard, nutrition and hydration logging, workout sessions and history, muscle heatmap, editable goals and offline Coach Spark sample workout builder. Reset data restores the fictional starting profile and clears demo-specific local storage.
+
+The preview uses fictional data, in-memory records and namespaced browser storage. Live AI, cloud authentication, payments and device integrations are not supported in this preview. Coach Spark assembles illustrative workouts locally rather than calling a language model. The FitAdapt card links to the separate engine demo; it does not submit profile data. External connection restrictions and a Chromium dashboard smoke test gate GitHub Pages deployment.
+
+### Run the portfolio preview locally
+
+```bash
+pnpm install --frozen-lockfile
+cd fitness-mobile
+EXPO_PUBLIC_PORTFOLIO_DEMO=1 pnpm exec expo start --web --clear
+```
 
 ---
 
@@ -136,7 +154,7 @@ Built with:
 
 The mobile experience includes dedicated sections for:
 
-**Home · Workouts · Nutrition · Profile**
+**Home · Workouts · Nutrition · Alerts · Profile**
 
 ### Web
 
@@ -148,7 +166,7 @@ Built with:
 * Firebase
 * React Router
 
-The web dashboard provides another interface for viewing and managing fitness data.
+The older React dashboard is retained in the repository; the public portfolio deployment uses the newer Expo mobile interface.
 
 ---
 
@@ -191,7 +209,7 @@ User Reviews / Edits
 Firestore
 ```
 
-AI requests are handled server-side rather than exposing model credentials directly in the client.
+This diagram describes the intended server-side meal parsing flow. Some existing mobile AI features still reference client-side environment configuration; moving all credentialed requests behind authenticated server endpoints is a production-hardening requirement. The portfolio build disables live AI calls and does not require model credentials.
 
 ---
 
