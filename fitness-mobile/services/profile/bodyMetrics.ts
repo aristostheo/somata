@@ -1,3 +1,4 @@
+import { portfolioDemo } from "@/lib/portfolioStore";
 // services/bodyMetrics.ts
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -22,7 +23,7 @@ const KEY_HISTORY = "@body_metrics_history:v1";
 
 export async function loadBodyMetrics(): Promise<BodyMetrics | null> {
   const raw = await AsyncStorage.getItem(KEY_METRICS);
-  if (!raw) return null;
+  if (!raw) return portfolioDemo ? { weightLb: 76 * 2.20462, heightCm: 178, updatedAt: Date.now() } : null;
   try {
     return JSON.parse(raw);
   } catch {
@@ -40,7 +41,7 @@ export async function saveBodyMetrics(next: BodyMetrics): Promise<void> {
 
 export async function loadBodyMetricsHistory(): Promise<BodyMetricPoint[]> {
   const raw = await AsyncStorage.getItem(KEY_HISTORY);
-  if (!raw) return [];
+  if (!raw) return portfolioDemo ? Array.from({ length: 14 }, (_, i) => ({ t: Date.now() - (13-i)*86400000, weightLb: (76.7 - i*0.7/13 + (i === 13 ? 0 : Math.sin(i)*0.15))*2.20462 })) : [];
   try {
     const arr = JSON.parse(raw);
     return Array.isArray(arr) ? arr : [];
