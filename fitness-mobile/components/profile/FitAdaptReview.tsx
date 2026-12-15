@@ -1,5 +1,6 @@
+import { portfolioDemo } from "@/lib/portfolioStore";
 import React, { useCallback, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, Linking } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
@@ -36,6 +37,7 @@ export function FitAdaptReview({ uid, profile, hidden, palette, onStateChange }:
   const [note, setNote] = useState<string | null>(null);
   const [hasLiveResult, setHasLiveResult] = useState(false);
   useFocusEffect(useCallback(() => {
+    if (portfolioDemo) return;
     if (!uid) { setState(null); onStateChange?.(null); return; }
     let alive = true;
     getFitAdaptPlan().then((value) => { if (alive) { setState(value); onStateChange?.(value); } })
@@ -73,6 +75,11 @@ export function FitAdaptReview({ uid, profile, hidden, palette, onStateChange }:
     finally { setBusy(false); }
   };
 
+  if (portfolioDemo) return <View style={{ marginTop: 14, borderRadius: 19, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.card, padding: 17, gap: 10 }}>
+    <Text style={{ color: palette.text, fontSize: 16, fontWeight: "700" }}>FitAdapt review</Text>
+    <Text style={{ color: palette.secondary, lineHeight: 19 }}>Explore the real adaptive nutrition engine in its separate portfolio demo. This Somata preview does not send profile data or request live plan evaluations.</Text>
+    <Pressable accessibilityRole="link" onPress={() => void Linking.openURL("https://fitadapt-5m5q.onrender.com")} style={{ minHeight: 46, borderRadius: 14, backgroundColor: palette.primaryTint, alignItems: "center", justifyContent: "center" }}><Text style={{color: palette.primary, fontWeight: "700"}}>Open FitAdapt demo ↗</Text></Pressable>
+  </View>;
   const pending = state?.pending;
   const current = state?.currentRecommendation?.targets;
   const comparison: Partial<PlanTargets> = current ?? {
