@@ -1502,176 +1502,174 @@ export default function WorkoutSessionScreen() {
       persist({ ...draft, title: normalizedTitle, updatedAt: Date.now() });
     }
 
-    RNAlert.alert(
-      "Finish workout?",
-      "This will save it to your workout history.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Finish",
-          onPress: async () => {
-            setIsFinishing(true);
-            try {
-              // Oldest -> newest so history reads in real order
-              const ordered = [...items].sort(
-                (a, b) => a.createdAt - b.createdAt
-              );
-              const historicalRows = await getRecentWorkouts(uidUser, 500).catch(
-                () => []
-              );
-              const previousBestByExercise = new Map<string, number>();
-              historicalRows.forEach((row) => {
-                const key = String(row.exercise || "").trim().toLowerCase();
-                if (!key) return;
-                previousBestByExercise.set(
-                  key,
-                  Math.max(
-                    previousBestByExercise.get(key) || 0,
-                    Number(row.weight || 0)
-                  )
-                );
-              });
-              let detectedPr:
-                | { exercise: string; weightKg: number }
-                | null = null;
-
-              for (const it of ordered) {
-                const entry: Partial<Workout> & any = {
-                  date: draft.dateISO,
-                  exercise: it.exercise,
-                  primaryMuscle:
-                    inferPrimaryMuscle(it.exercise, it.primaryMuscle) || "",
-                  sets: 1,
-                  reps: it.reps,
-                  weight: it.weightKg,
-                  notes: (it.note || it.notes || "").trim(),
-                  // grouping fields
-                  sessionId: draft.id,
-                  sessionTitle: normalizedTitle,
-                  sessionStartedAt: draft.startedAt,
-                  // optional
-                  done: !!it.done,
-                  setId: it.id,
-                  setCreatedAt: it.createdAt,
-                };
-
-                await addWorkout(uidUser, {
-                  ...entry,
-                  createdAt: undefined, // match workouts.tsx behavior
-                } as any);
-
-                const exKey = String(it.exercise || "").trim().toLowerCase();
-                const weightKg = Number(it.weightKg || 0);
-                if (
-                  !detectedPr &&
-                  exKey &&
-                  weightKg > 0 &&
-                  weightKg > Number(previousBestByExercise.get(exKey) || 0)
-                ) {
-                  detectedPr = {
-                    exercise: String(it.exercise || "Exercise"),
-                    weightKg,
-                  };
-                }
-              }
-
-              await clearSessionDraft(uidUser);
-              // ───────────────── Badges: unlock immediately ─────────────────
-              try {
-                // 1) Load current local badge state
-                const currentUnlocks = (await loadUnlocksLocal()) || {};
-                const currentProgress = (await loadProgressLocal()) || {};
-
-                // 2) Fire a "WORKOUT_FINISHED" style event (use any event name your engine supports)
-                // If your engine currently expects "WORKOUT_LOGGED", use that.
-                const event: BadgeEvent = {
-                  type: "WORKOUT_LOGGED",
-                  timestamp: Date.now(),
-                  payload: {
-                    workoutId: draft.id, // ✅ allowed
-                    totalSets: stats.totalSets, // ✅ allowed
-                    totalVolumeKg: stats.totalVolumeKg, // ✅ allowed
-                  },
-                };
-
-                // 3) Evaluate rules (instant gratification badges like: first workout, 5 workouts, PR note, etc.)
-                const snap = buildSessionSnapshot();
-                const beforeIds = new Set(Object.keys(currentUnlocks || {}));
-
-                const res = evaluateBadges({
-                  event,
-                  stats: snap,
-                  unlocks: currentUnlocks,
-                  progress: currentProgress,
-                });
-
-                await saveUnlocksLocal(res.unlocks);
-                await saveProgressLocal(res.progress);
-
-                const afterIds = Object.keys(res.unlocks || {});
-                const newIds = afterIds.filter((id) => !beforeIds.has(id));
-                if (newIds.length) {
-                  const newestId = newIds[0];
-                  const def = BADGES.find((b) => b.id === newestId);
-                  newIds.forEach((id) => {
-                    const badge = BADGES.find((b) => b.id === id);
-                    if (badge?.title) {
-                      // NOTIFICATION TRIGGER
-                      notifyBadgeEarned(badge.title).catch(() => {});
-                    }
-                  });
-                  setSavedToast(
-                    def ? `Unlocked: ${def.title} ✓` : "Badge unlocked ✓"
-                  );
-                  setTimeout(() => setSavedToast(""), 1600);
-                }
-
-                // 4) Run reconcile lightly (won't be perfect here because snapshot is minimal,
-                // but it will catch any rules that depend only on this event).
-                await reconcileBadgesFromSnapshot(snap);
-              } catch {
-                // badges are non-critical; never block finishing a workout
-              }
-
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
-                () => {}
-              );
-
-              if (detectedPr) {
-                // NOTIFICATION TRIGGER
-                notifyNewPR(
-                  detectedPr.exercise,
-                  `${Math.round(
-                    unit === "lb" ? kgToLb(detectedPr.weightKg) : detectedPr.weightKg
-                  )}${unit}`
-                ).catch(() => {});
-              }
-
-              const vol =
-                unit === "lb"
-                  ? kgToLb(stats.totalVolumeKg)
-                  : stats.totalVolumeKg;
-
-              setIsFinishing(false);
-              RNAlert.alert(
-                "Nice work",
-                `You logged ${fmtCompact(stats.totalSets)} sets • ${fmtCompact(
-                  stats.totalReps
-                )} reps • ${fmtCompact(Math.round(vol))} ${unit} volume`
-              );
-
-              router.back();
-            } catch (e: any) {
-              setIsFinishing(false);
-              RNAlert.alert(
-                "Couldn't save workout",
-                e?.message || "Please try again."
-              );
-            }
-          },
-        },
-      ]
+    const save = async () => {
+  setIsFinishing(true);
+  try {
+    // Oldest -> newest so history reads in real order
+    const ordered = [...items].sort(
+      (a, b) => a.createdAt - b.createdAt
     );
+    const historicalRows = await getRecentWorkouts(uidUser, 500).catch(
+      () => []
+    );
+    const previousBestByExercise = new Map<string, number>();
+    historicalRows.forEach((row) => {
+      const key = String(row.exercise || "").trim().toLowerCase();
+      if (!key) return;
+      previousBestByExercise.set(
+        key,
+        Math.max(
+          previousBestByExercise.get(key) || 0,
+          Number(row.weight || 0)
+        )
+      );
+    });
+    let detectedPr:
+      | { exercise: string; weightKg: number }
+      | null = null;
+
+    for (const it of ordered) {
+      const entry: Partial<Workout> & any = {
+        date: draft.dateISO,
+        exercise: it.exercise,
+        primaryMuscle:
+          inferPrimaryMuscle(it.exercise, it.primaryMuscle) || "",
+        sets: 1,
+        reps: it.reps,
+        weight: it.weightKg,
+        notes: (it.note || it.notes || "").trim(),
+        // grouping fields
+        sessionId: draft.id,
+        sessionTitle: normalizedTitle,
+        sessionStartedAt: draft.startedAt,
+        // optional
+        done: !!it.done,
+        setId: it.id,
+        setCreatedAt: it.createdAt,
+      };
+
+      await addWorkout(uidUser, {
+        ...entry,
+        createdAt: undefined, // match workouts.tsx behavior
+      } as any);
+
+      const exKey = String(it.exercise || "").trim().toLowerCase();
+      const weightKg = Number(it.weightKg || 0);
+      if (
+        !detectedPr &&
+        exKey &&
+        weightKg > 0 &&
+        weightKg > Number(previousBestByExercise.get(exKey) || 0)
+      ) {
+        detectedPr = {
+          exercise: String(it.exercise || "Exercise"),
+          weightKg,
+        };
+      }
+    }
+
+    await clearSessionDraft(uidUser);
+    // ───────────────── Badges: unlock immediately ─────────────────
+    try {
+      // 1) Load current local badge state
+      const currentUnlocks = (await loadUnlocksLocal()) || {};
+      const currentProgress = (await loadProgressLocal()) || {};
+
+      // 2) Fire a "WORKOUT_FINISHED" style event (use any event name your engine supports)
+      // If your engine currently expects "WORKOUT_LOGGED", use that.
+      const event: BadgeEvent = {
+        type: "WORKOUT_LOGGED",
+        timestamp: Date.now(),
+        payload: {
+          workoutId: draft.id, // ✅ allowed
+          totalSets: stats.totalSets, // ✅ allowed
+          totalVolumeKg: stats.totalVolumeKg, // ✅ allowed
+        },
+      };
+
+      // 3) Evaluate rules (instant gratification badges like: first workout, 5 workouts, PR note, etc.)
+      const snap = buildSessionSnapshot();
+      const beforeIds = new Set(Object.keys(currentUnlocks || {}));
+
+      const res = evaluateBadges({
+        event,
+        stats: snap,
+        unlocks: currentUnlocks,
+        progress: currentProgress,
+      });
+
+      await saveUnlocksLocal(res.unlocks);
+      await saveProgressLocal(res.progress);
+
+      const afterIds = Object.keys(res.unlocks || {});
+      const newIds = afterIds.filter((id) => !beforeIds.has(id));
+      if (newIds.length) {
+        const newestId = newIds[0];
+        const def = BADGES.find((b) => b.id === newestId);
+        newIds.forEach((id) => {
+          const badge = BADGES.find((b) => b.id === id);
+          if (badge?.title) {
+            // NOTIFICATION TRIGGER
+            notifyBadgeEarned(badge.title).catch(() => {});
+          }
+        });
+        setSavedToast(
+          def ? `Unlocked: ${def.title} ✓` : "Badge unlocked ✓"
+        );
+        setTimeout(() => setSavedToast(""), 1600);
+      }
+
+      // 4) Run reconcile lightly (won't be perfect here because snapshot is minimal,
+      // but it will catch any rules that depend only on this event).
+      await reconcileBadgesFromSnapshot(snap);
+    } catch {
+      // badges are non-critical; never block finishing a workout
+    }
+
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(
+      () => {}
+    );
+
+    if (detectedPr) {
+      // NOTIFICATION TRIGGER
+      notifyNewPR(
+        detectedPr.exercise,
+        `${Math.round(
+          unit === "lb" ? kgToLb(detectedPr.weightKg) : detectedPr.weightKg
+        )}${unit}`
+      ).catch(() => {});
+    }
+
+    const vol =
+      unit === "lb"
+        ? kgToLb(stats.totalVolumeKg)
+        : stats.totalVolumeKg;
+
+    setIsFinishing(false);
+    RNAlert.alert(
+      "Nice work",
+      `You logged ${fmtCompact(stats.totalSets)} sets • ${fmtCompact(
+        stats.totalReps
+      )} reps • ${fmtCompact(Math.round(vol))} ${unit} volume`
+    );
+
+    router.back();
+  } catch (e: any) {
+    setIsFinishing(false);
+    RNAlert.alert(
+      "Couldn't save workout",
+      e?.message || "Please try again."
+    );
+  }
+    };
+    if (Platform.OS === "web") {
+      if (window.confirm("Finish workout? This will save it to your workout history.")) await save();
+      return;
+    }
+    RNAlert.alert("Finish workout?", "This will save it to your workout history.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Finish", onPress: save },
+    ]);
   }
 
   function confirmExit() {
